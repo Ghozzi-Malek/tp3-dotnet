@@ -480,3 +480,32 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+##
+## Project specific
+##
+
+# Local SQLite databases (recreate with `dotnet ef database update`)
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Local secrets and machine-specific configuration
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pfx
+
+# Logs
+*.log
+
+# JetBrains Rider
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json

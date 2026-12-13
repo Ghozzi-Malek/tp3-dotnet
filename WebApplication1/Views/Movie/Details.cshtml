@@ -1,0 +1,69 @@
+@model WebApplication1.Models.MovieDetailsViewModel
+
+@{
+    ViewData["Title"] = "Movie Details";
+}
+
+<h2>Movie Details</h2>
+
+<dl class="row">
+    <dt class="col-sm-2">Id</dt>
+    <dd class="col-sm-10">@Model.Movie.Id</dd>
+    <dt class="col-sm-2">Name</dt>
+    <dd class="col-sm-10">@Model.Movie.Name</dd>
+    <dt class="col-sm-2">Genre</dt>
+    <dd class="col-sm-10">@Model.Movie.Genre?.Name</dd>
+    <dt class="col-sm-2">Available</dt>
+    <dd class="col-sm-10">@(Model.Movie.IsAvailable ? "Yes" : "No")</dd>
+</dl>
+
+@if (TempData["RentalError"] != null)
+{
+    <div class="alert alert-danger">@TempData["RentalError"]</div>
+}
+
+@if (Model.Movie.IsAvailable)
+{
+    <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="mb-3">
+        <label for="customerId">Client</label>
+        <input id="customerId" name="customerId" type="number" min="1" required />
+        <button type="submit" class="btn btn-success">Louer</button>
+    </form>
+}
+
+<h3>Avis (moyenne: @Model.AverageRating.ToString("0.0"))</h3>
+@foreach (var review in Model.Reviews)
+{
+    <div class="border-bottom mb-2">
+        <strong>@review.Rating/5</strong>
+        @if (review.Spoiler == true) { <span class="badge bg-warning text-dark">Spoiler</span> }
+        <p>@review.Comment</p>
+    </div>
+}
+
+@if (TempData["ReviewError"] != null)
+{
+    <div class="alert alert-danger">@TempData["ReviewError"]</div>
+}
+<form asp-action="AddReview" asp-route-id="@Model.Movie.Id" method="post" class="mb-3">
+    <div class="mb-2">
+        <label for="rating">Note</label>
+        <input id="rating" name="rating" type="number" min="1" max="5" required />
+    </div>
+    <div class="mb-2">
+        <label for="comment">Commentaire</label>
+        <textarea id="comment" name="comment" class="form-control"></textarea>
+    </div>
+    <div class="mb-2">
+        <label for="language">Langue</label>
+        <input id="language" name="language" class="form-control" />
+    </div>
+    <div class="form-check mb-2">
+        <input id="spoiler" name="spoiler" type="checkbox" value="true" class="form-check-input" />
+        <label for="spoiler" class="form-check-label">Spoiler</label>
+    </div>
+    <button type="submit" class="btn btn-primary">Donner un avis</button>
+</form>
+
+<a asp-action="Edit" asp-route-id="@Model.Movie.Id" class="btn btn-primary">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back</a>
