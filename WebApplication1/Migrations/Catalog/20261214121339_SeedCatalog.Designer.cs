@@ -11,8 +11,8 @@ using WebApplication1.Models;
 namespace WebApplication1.Migrations.Catalog
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261123113520_CatalogV2")]
-    partial class CatalogV2
+    [Migration("20261214121339_SeedCatalog")]
+    partial class SeedCatalog
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -72,7 +72,6 @@ namespace WebApplication1.Migrations.Catalog
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("BLOB");
 
                     b.HasKey("Id");

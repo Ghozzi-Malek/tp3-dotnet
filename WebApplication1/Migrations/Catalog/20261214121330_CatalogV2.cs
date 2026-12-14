@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace WebApplication1.Migrations.Catalog
 {
     /// <inheritdoc />
@@ -34,7 +32,7 @@ namespace WebApplication1.Migrations.Catalog
                     Name = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
                     GenreId = table.Column<Guid>(type: "TEXT", nullable: false),
                     IsAvailable = table.Column<bool>(type: "INTEGER", nullable: false),
-                    RowVersion = table.Column<byte[]>(type: "BLOB", rowVersion: true, nullable: true)
+                    RowVersion = table.Column<byte[]>(type: "BLOB", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -45,26 +43,6 @@ namespace WebApplication1.Migrations.Catalog
                         principalTable: "Genres",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.InsertData(
-                table: "Genres",
-                columns: new[] { "Id", "Name" },
-                values: new object[,]
-                {
-                    { new Guid("3f2b8c4e-5a1d-4e7b-9c60-1d2e3f4a5b6c"), "Science-fiction" },
-                    { new Guid("79e6f638-d7e7-4f63-8365-f172cb925381"), "Drame" },
-                    { new Guid("84ca0bcd-082c-49cb-aa77-ea2f1f5f8285"), "Action" }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Movies",
-                columns: new[] { "Id", "GenreId", "IsAvailable", "Name" },
-                values: new object[,]
-                {
-                    { 1, new Guid("3f2b8c4e-5a1d-4e7b-9c60-1d2e3f4a5b6c"), true, "Inception" },
-                    { 2, new Guid("84ca0bcd-082c-49cb-aa77-ea2f1f5f8285"), true, "Gladiator" },
-                    { 3, new Guid("3f2b8c4e-5a1d-4e7b-9c60-1d2e3f4a5b6c"), true, "Interstellar" }
                 });
 
             migrationBuilder.CreateIndex(

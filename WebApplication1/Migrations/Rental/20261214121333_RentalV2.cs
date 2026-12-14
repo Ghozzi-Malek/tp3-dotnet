@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace WebApplication1.Migrations.Rental
 {
     /// <inheritdoc />
@@ -75,27 +73,6 @@ namespace WebApplication1.Migrations.Rental
                         principalTable: "Customers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.InsertData(
-                schema: "rental",
-                table: "MembershipTypes",
-                columns: new[] { "Id", "DiscountPercent", "Name" },
-                values: new object[,]
-                {
-                    { 1, 0, "Standard" },
-                    { 2, 10, "Premium" },
-                    { 3, 20, "Gold" }
-                });
-
-            migrationBuilder.InsertData(
-                schema: "rental",
-                table: "Customers",
-                columns: new[] { "Id", "Email", "MembershipTypeId", "Name" },
-                values: new object[,]
-                {
-                    { 1, "amal@example.com", 2, "Amal Ben Salah" },
-                    { 2, "youssef@example.com", 1, "Youssef Trabelsi" }
                 });
 
             migrationBuilder.CreateIndex(

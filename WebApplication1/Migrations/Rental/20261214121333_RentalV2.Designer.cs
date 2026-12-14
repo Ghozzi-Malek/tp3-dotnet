@@ -11,7 +11,7 @@ using WebApplication1.Models;
 namespace WebApplication1.Migrations.Rental
 {
     [DbContext(typeof(RentalDbContext))]
-    [Migration("20261123113526_RentalV2")]
+    [Migration("20261214121333_RentalV2")]
     partial class RentalV2
     {
         /// <inheritdoc />
@@ -44,22 +44,6 @@ namespace WebApplication1.Migrations.Rental
                     b.HasIndex("MembershipTypeId");
 
                     b.ToTable("Customers", "rental");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Email = "amal@example.com",
-                            MembershipTypeId = 2,
-                            Name = "Amal Ben Salah"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Email = "youssef@example.com",
-                            MembershipTypeId = 1,
-                            Name = "Youssef Trabelsi"
-                        });
                 });
 
             modelBuilder.Entity("WebApplication1.Models.MembershipType", b =>
@@ -79,26 +63,6 @@ namespace WebApplication1.Migrations.Rental
                     b.HasKey("Id");
 
                     b.ToTable("MembershipTypes", "rental");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            DiscountPercent = 0,
-                            Name = "Standard"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            DiscountPercent = 10,
-                            Name = "Premium"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            DiscountPercent = 20,
-                            Name = "Gold"
-                        });
                 });
 
             modelBuilder.Entity("WebApplication1.Models.Rental", b =>
