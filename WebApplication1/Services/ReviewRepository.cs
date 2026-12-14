@@ -18,7 +18,10 @@ public class ReviewRepository : IReviewRepository
     public ReviewRepository(IConfiguration configuration)
     {
         var mongo = configuration.GetSection("MongoDb");
-        var client = new MongoClient(mongo["ConnectionString"]);
+        var settings = MongoClientSettings.FromConnectionString(mongo["ConnectionString"]);
+        // Par défaut, le pilote attend 30 s avant de signaler que le serveur est injoignable.
+        settings.ServerSelectionTimeout = TimeSpan.FromSeconds(3);
+        var client = new MongoClient(settings);
         var database = client.GetDatabase(mongo["DatabaseName"] ?? "CinemaReviews");
         _reviews = database.GetCollection<MovieReview>("reviews");
     }

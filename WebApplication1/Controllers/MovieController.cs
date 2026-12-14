@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using MongoDB.Driver;
 using WebApplication1.Models;
 using WebApplication1.Services;
 
@@ -63,12 +64,17 @@ public class MovieController : Controller
             .FirstOrDefaultAsync(item => item.Id == id);
         if (movie is null) return NotFound();
 
-        var model = new MovieDetailsViewModel
+        var model = new MovieDetailsViewModel { Movie = movie };
+        try
         {
-            Movie = movie,
-            Reviews = await _reviews.GetByMovieAsync(id),
-            AverageRating = await _reviews.GetAverageRatingAsync(id)
-        };
+            model.Reviews = await _reviews.GetByMovieAsync(id);
+            model.AverageRating = await _reviews.GetAverageRatingAsync(id);
+        }
+        catch (Exception exception) when (exception is MongoException or TimeoutException)
+        {
+            // Le catalogue reste consultable même si MongoDB est arrêté.
+            model.ReviewsAvailable = false;
+        }
         return View(model);
     }
 
@@ -83,6 +89,7 @@ public class MovieController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name,GenreId")] Movie movie)
     {
+        await ValidateGenreAsync(movie.GenreId);
         if (!ModelState.IsValid)
         {
             await PopulateGenresAsync(movie.GenreId);
@@ -106,9 +113,10 @@ public class MovieController : Controller
 
     [HttpPost("Edit/{id:int}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId,IsAvailable")] Movie movie)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId,IsAvailable,RowVersion")] Movie movie)
     {
         if (id != movie.Id) return NotFound();
+        await ValidateGenreAsync(movie.GenreId);
         if (!ModelState.IsValid)
         {
             await PopulateGenresAsync(movie.GenreId);
@@ -116,7 +124,16 @@ public class MovieController : Controller
         }
 
         _db.Movies.Update(movie);
-        await _db.SaveChangesAsync();
+        try
+        {
+            await _db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            ModelState.AddModelError("", "Ce film a été modifié ou supprimé entre-temps. Rechargez la page avant de recommencer.");
+            await PopulateGenresAsync(movie.GenreId);
+            return View(movie);
+        }
         return RedirectToAction(nameof(Index));
     }
 
@@ -189,24 +206,47 @@ public class MovieController : Controller
 
     [HttpPost("Review/{id:int}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AddReview(int id, int rating, string comment, string? language, bool spoiler)
+    public async Task<IActionResult> AddReview(int id, int rating, string? comment, string? language, string? tags, bool spoiler)
     {
+        // MongoDB n'a pas de clé étrangère vers le catalogue : c'est à l'application de vérifier le film.
+        if (!await _db.Movies.AnyAsync(movie => movie.Id == id)) return NotFound();
+
         if (rating < 1 || rating > 5)
         {
             TempData["ReviewError"] = "La note doit être comprise entre 1 et 5.";
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        await _reviews.InsertAsync(new MovieReview
+        var review = new MovieReview
         {
             MovieId = id,
             Rating = rating,
             Comment = comment ?? "",
             Language = language,
             Spoiler = spoiler,
-            Tags = []
-        });
+            Tags = (tags ?? "")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList()
+        };
+        try
+        {
+            await _reviews.InsertAsync(review);
+        }
+        catch (Exception exception) when (exception is MongoException or TimeoutException)
+        {
+            TempData["ReviewError"] = "L'avis n'a pas pu être enregistré : le service des avis est indisponible.";
+        }
         return RedirectToAction(nameof(Details), new { id });
+    }
+
+    // [Required] est sans effet sur un Guid non nullable : un genre vide, absent ou inconnu
+    // est détecté ici, avant que la clé étrangère ne provoque une erreur 500.
+    private async Task ValidateGenreAsync(Guid genreId)
+    {
+        if (await _db.Genres.AnyAsync(genre => genre.Id == genreId)) return;
+        ModelState.Remove(nameof(Movie.GenreId));
+        ModelState.AddModelError(nameof(Movie.GenreId), "Veuillez sélectionner un genre valide.");
     }
 
     private async Task PopulateGenresAsync(Guid selectedGenreId = default)

@@ -31,12 +31,25 @@
     </form>
 }
 
-<h3>Avis (moyenne: @Model.AverageRating.ToString("0.0"))</h3>
+@if (Model.ReviewsAvailable)
+{
+    <h3>Avis (moyenne: @Model.AverageRating.ToString("0.0"))</h3>
+}
+else
+{
+    <h3>Avis</h3>
+    <div class="alert alert-warning">Les avis sont momentanément indisponibles.</div>
+}
 @foreach (var review in Model.Reviews)
 {
     <div class="border-bottom mb-2">
         <strong>@review.Rating/5</strong>
         @if (review.Spoiler == true) { <span class="badge bg-warning text-dark">Spoiler</span> }
+        @if (!string.IsNullOrWhiteSpace(review.Language)) { <span class="badge bg-info text-dark">@review.Language</span> }
+        @foreach (var tag in review.Tags)
+        {
+            <span class="badge bg-secondary">@tag</span>
+        }
         <p>@review.Comment</p>
     </div>
 }
@@ -57,6 +70,10 @@
     <div class="mb-2">
         <label for="language">Langue</label>
         <input id="language" name="language" class="form-control" />
+    </div>
+    <div class="mb-2">
+        <label for="tags">Étiquettes (séparées par des virgules)</label>
+        <input id="tags" name="tags" class="form-control" />
     </div>
     <div class="form-check mb-2">
         <input id="spoiler" name="spoiler" type="checkbox" value="true" class="form-check-input" />
