@@ -15,6 +15,8 @@ public class Movie
     public Genre? Genre { get; set; }
     public bool IsAvailable { get; set; } = true;
 
-    [Timestamp]
+    // Jeton de concurrence optimiste. [Timestamp] n'est rempli automatiquement que par SQL Server :
+    // avec SQLite, c'est ApplicationDbContext qui renouvelle cette valeur à chaque enregistrement.
+    [ConcurrencyCheck]
     public byte[]? RowVersion { get; set; }
 }

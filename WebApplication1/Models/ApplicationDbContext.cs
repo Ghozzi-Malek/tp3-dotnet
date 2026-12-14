@@ -31,7 +31,31 @@ public class ApplicationDbContext : DbContext
             new Movie { Id = 2, Name = "Gladiator", GenreId = action, IsAvailable = true },
             new Movie { Id = 3, Name = "Interstellar", GenreId = scienceFiction, IsAvailable = true });
     }
-    
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        RenewMovieVersions();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        RenewMovieVersions();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    // L'ancienne version reste dans le WHERE de l'UPDATE : si un autre utilisateur a modifié
+    // le film entre-temps, aucune ligne ne correspond et EF lève DbUpdateConcurrencyException.
+    private void RenewMovieVersions()
+    {
+        var entries = ChangeTracker.Entries<Movie>()
+            .Where(entry => entry.State is EntityState.Added or EntityState.Modified);
+        foreach (var entry in entries)
+        {
+            entry.Entity.RowVersion = Guid.NewGuid().ToByteArray();
+        }
+    }
 
     public DbSet<Movie> Movies => Set<Movie>();
     public DbSet<Genre> Genres => Set<Genre>();

@@ -39,7 +39,8 @@ public class RentalService
         }
         catch (DbUpdateConcurrencyException)
         {
-            return await CompensateAsync(movie, "Le film a été modifié simultanément. Veuillez réessayer.");
+            // Rien n'a été enregistré : pas de compensation, sinon on libérerait le film loué par l'autre client.
+            return (false, "Le film a été modifié simultanément. Veuillez réessayer.");
         }
         catch (DbUpdateException)
         {
