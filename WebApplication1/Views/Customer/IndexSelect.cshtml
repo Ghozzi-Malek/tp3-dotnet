@@ -1,0 +1,28 @@
+@model IEnumerable<WebApplication1.Models.CustomerListItemViewModel>
+
+@{
+    ViewData["Title"] = "Clients (Select)";
+}
+
+<h2>Clients (Select vers un ViewModel)</h2>
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nouveau client</a>
+    <a asp-action="Index" class="btn btn-outline-secondary">Version Include</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr><th>Nom</th><th>Email</th><th>Abonnement</th><th>Remise</th></tr>
+    </thead>
+    <tbody>
+    @foreach (var customer in Model)
+    {
+        <tr>
+            <td>@customer.Name</td>
+            <td>@customer.Email</td>
+            <td>@customer.MembershipName</td>
+            <td>@customer.DiscountPercent%</td>
+        </tr>
+    }
+    </tbody>
+</table>
